@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Match Predictor - Partidos</title>
+    <link rel="stylesheet" href="./CSS/Predicciones.css">
+    <link rel="icon" type="image/png" href="Imagenes/Logo Principal.png">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.3"></script>
+    <script>window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');</script>
+</head>
+<body>
+
+    <!-- Barra de navegación (se genera en JS/nav.js) -->
+    <header id="site-nav-mount"></header>
+    <script src="./JS/sesion.js"></script>
+    <script src="./JS/tiempo.js"></script>
+    <script src="./JS/avatares.js"></script>
+    <script src="./JS/nav.js"></script>
+
+    <div class="container container--wide">
+        <section id="matches">
+            <!-- Pestañas de deporte (se dibujan en JS/partidos.js) -->
+            <div id="sport-tabs" class="sport-tabs" role="tablist" aria-label="Deporte"></div>
+
+            <div id="vista-tabs" class="vista-tabs" role="tablist" aria-label="Próximos o finalizados"></div>
+            <div id="aviso-cierre" class="aviso-cierre" role="status" hidden></div>
+
+            <div class="section-heading">
+                <h2 id="titulo-seccion">Fútbol</h2>
+                <button id="admin-btn-partidos" class="admin-btn-toggle" onclick="pedirAdminPartidos()">Partidos</button>
+            </div>
+            <div id="admin-bar-partidos" class="admin-controls-bar admin-controls-bar--inline">
+                <span class="admin-controls-bar-title">Admin activo</span>
+                <span class="admin-controls-bar-desc">Bloquea, califica, edita equipos e imágenes, o resetea las predicciones</span>
+                <div class="admin-bar-actions">
+                    <button id="btn-nuevo-partido" class="btn-admin-mini btn-nuevo" onclick="abrirModalPartido(null)">Nuevo partido</button>
+                    <button id="btn-sync-ahora" class="btn-admin-mini" onclick="sincronizarAhora()">Sincronizar ahora</button>
+                    <button id="btn-sync-registro" class="btn-admin-mini" onclick="abrirRegistroSync()">Registro</button>
+                    <button id="btn-resetear" class="btn-admin-mini btn-reset" onclick="resetearPredicciones()">Resetear predicciones</button>
+                    <button id="lock-btn-partidos" class="btn-admin-mini btn-lock" onclick="salirAdminPartidos()">Salir</button>
+                </div>
+            </div>
+
+            <!-- Las tarjetas de partido se generan dinámicamente desde la tabla
+                 `partidos` de Supabase en JS/partidos.js (ver renderPartidos) -->
+            <div class="matches-grid" id="matches-grid"></div>
+        </section>
+    </div>
+
+    <!-- Modal de predicción -->
+    <div id="modal" class="modal-overlay">
+        <div class="modal-box">
+            <h3 id="modal-titulo" class="modal-title"></h3>
+            <p class="modal-subtitle" id="modal-subtitulo">Ingresa tu predicción de marcador</p>
+            <div id="prediccion-anterior" class="modal-previous-pick">
+                <span class="modal-previous-pick-label">Tu predicción anterior: </span>
+                <span id="texto-anterior" class="modal-previous-pick-value"></span>
+            </div>
+            <div class="score-input-row" id="entrada-marcador">
+                <div class="score-input-group">
+                    <div id="nombre-local" class="team-name-label"></div>
+                    <input type="number" id="goles-local" min="0" max="20" value="0">
+                </div>
+                <div class="score-divider">-</div>
+                <div class="score-input-group">
+                    <div id="nombre-visitante" class="team-name-label"></div>
+                    <input type="number" id="goles-visitante" min="0" max="20" value="0">
+                </div>
+            </div>
+            <fieldset id="entrada-jugador" class="eleccion-jugador" hidden>
+                <legend id="jugador-leyenda">Elige un jugador</legend>
+                <label class="jugador-opcion">
+                    <input type="radio" name="jugador" value="L">
+                    <span class="jugador-opcion__caja">
+                        <span id="jugador-foto-local" class="team-logo team-logo--jugador" aria-hidden="true"></span>
+                        <span id="jugador-nombre-local" class="jugador-opcion__nombre"></span>
+                    </span>
+                </label>
+                <label class="jugador-opcion">
+                    <input type="radio" name="jugador" value="V">
+                    <span class="jugador-opcion__caja">
+                        <span id="jugador-foto-visitante" class="team-logo team-logo--jugador" aria-hidden="true"></span>
+                        <span id="jugador-nombre-visitante" class="jugador-opcion__nombre"></span>
+                    </span>
+                </label>
+            </fieldset>
+            <div id="entrada-rangos" class="rangos" hidden>
+                <div class="rangos-fila">
+                    <label class="rangos-equipo">
+                        <span id="rango-nombre-local"></span>
+                        <select id="rango-local"></select>
+                    </label>
+                    <label class="rangos-equipo">
+                        <span id="rango-nombre-visitante"></span>
+                        <select id="rango-visitante"></select>
+                    </label>
+                </div>
+                <p id="ganador-automatico" class="rangos-aviso" hidden></p>
+                <fieldset id="elegir-ganador" class="rangos-ganador" hidden>
+                    <legend>Mismo rango: ¿quién gana?</legend>
+                    <label><input type="radio" name="ganador" value="L"><span id="ganador-nombre-local"></span></label>
+                    <label><input type="radio" name="ganador" value="V"><span id="ganador-nombre-visitante"></span></label>
+                </fieldset>
+            </div>
+            <div class="modal-actions-row">
+                <button onclick="cerrarModal()" class="btn-secondary">Cancelar</button>
+                <button onclick="confirmarPrediccion()" class="predict-btn" id="btn-confirmar">Confirmar</button>
+            </div>
+            <button onclick="quitarPrediccion()" class="btn-quitar" id="btn-quitar">Quitar mi predicción</button>
+        </div>
+    </div>
+
+    <!-- Modal contraseña admin -->
+    <div id="admin-modal-partidos" class="modal-overlay">
+        <div class="modal-box modal-box--sm">
+            <h3 class="modal-title--accent">Acceso Admin</h3>
+            <p class="modal-subtitle">Ingresa la contraseña de administrador</p>
+            <input type="password" id="admin-pass-partidos" class="admin-modal-input" placeholder="Contraseña admin"
+                onkeydown="if(event.key==='Enter')verificarAdminPartidos()">
+            <p id="admin-error-partidos" class="admin-error-text">Contraseña incorrecta.</p>
+            <div class="modal-actions-row">
+                <button onclick="cerrarModalAdminPartidos()" class="btn-secondary">Cancelar</button>
+                <button onclick="verificarAdminPartidos()" class="btn-gold">Entrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registro de la sincronización automática -->
+    <div id="modal-sync" class="modal-overlay">
+        <div class="modal-box">
+            <h3 class="modal-title">Registro de resultados automáticos</h3>
+            <div id="sync-lista" class="sync-lista" role="log"></div>
+            <div class="modal-actions-row">
+                <button onclick="document.getElementById('modal-sync').classList.remove('show')" class="btn-secondary">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal resultado de partido -->
+    <div id="modal-resultado" class="modal-overlay">
+        <div class="modal-box">
+            <h3 id="resultado-titulo" class="modal-title"></h3>
+            <p class="modal-subtitle" id="resultado-subtitulo">Ingresa el resultado final</p>
+            <div class="score-input-row">
+                <div class="score-input-group">
+                    <div id="resultado-nombre-local" class="team-name-label"></div>
+                    <input type="number" id="resultado-goles-local" min="0" max="20" value="0">
+                </div>
+                <div class="score-divider">-</div>
+                <div class="score-input-group">
+                    <div id="resultado-nombre-visitante" class="team-name-label"></div>
+                    <input type="number" id="resultado-goles-visitante" min="0" max="20" value="0">
+                </div>
+            </div>
+            <div class="modal-actions-row">
+                <button onclick="cerrarModalResultado()" class="btn-secondary">Cancelar</button>
+                <button onclick="confirmarResultado()" class="btn-gold" id="btn-confirmar-resultado">Guardar resultado</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal crear / editar partido (admin) -->
+    <div id="modal-partido" class="modal-overlay">
+        <div class="modal-box modal-box--wide">
+            <h3 id="partido-modal-titulo" class="modal-title"></h3>
+            <p class="modal-subtitle" id="pm-subtitulo">Cambia los nombres y las imágenes de los equipos</p>
+
+            <div class="pm-tipo" role="group" aria-label="Tipo de partido">
+                <button type="button" id="pm-tipo-equipos" class="pm-tipo__op" aria-pressed="true">Equipos</button>
+                <button type="button" id="pm-tipo-jugadores" class="pm-tipo__op" aria-pressed="false">Jugadores</button>
+            </div>
+
+            <div id="pm-categoria-fila" hidden>
+                <label class="pm-label" for="pm-categoria">Quién hace más</label>
+                <select id="pm-categoria" class="admin-modal-input"></select>
+            </div>
+
+            <div class="pm-teams">
+                <div class="pm-team">
+                    <div id="pm-local-preview" class="team-logo pm-preview" aria-hidden="true"></div>
+                    <label class="pm-label" for="pm-local-nombre" id="pm-local-etiqueta">Equipo local</label>
+                    <input type="text" id="pm-local-nombre" class="admin-modal-input" maxlength="40" placeholder="Nombre del equipo" autocomplete="off">
+                    <label class="pm-file-btn" for="pm-local-file" id="pm-local-imagen">Cambiar imagen</label>
+                    <input type="file" id="pm-local-file" class="pm-file-input" accept="image/*">
+                </div>
+                <div class="pm-team">
+                    <div id="pm-visitante-preview" class="team-logo pm-preview" aria-hidden="true"></div>
+                    <label class="pm-label" for="pm-visitante-nombre" id="pm-visitante-etiqueta">Equipo visitante</label>
+                    <input type="text" id="pm-visitante-nombre" class="admin-modal-input" maxlength="40" placeholder="Nombre del equipo" autocomplete="off">
+                    <label class="pm-file-btn" for="pm-visitante-file" id="pm-visitante-imagen">Cambiar imagen</label>
+                    <input type="file" id="pm-visitante-file" class="pm-file-input" accept="image/*">
+                </div>
+            </div>
+
+            <label class="pm-label" for="pm-inicia">Fecha y hora de inicio (hora de Cuba)</label>
+            <input type="datetime-local" id="pm-inicia" class="admin-modal-input">
+            <p class="pm-ayuda">El partido se cierra solo a esa hora.</p>
+            <label class="pm-label" for="pm-hora">Texto de la hora (solo si no pones fecha)</label>
+            <input type="text" id="pm-hora" class="admin-modal-input" maxlength="40" placeholder="Ej: Lun, 1:00 p.m." autocomplete="off">
+
+            <div id="pm-auto" class="pm-auto">
+                <label class="pm-label" for="pm-auto-fuente">Resultado automático</label>
+                <select id="pm-auto-fuente" class="admin-modal-input" onchange="cambiarFuenteAuto()"></select>
+                <div id="pm-auto-campos" hidden>
+                    <button type="button" id="btn-auto-buscar" class="btn-secondary pm-auto-buscar" onclick="buscarPartidosApi()">Buscar partidos próximos</button>
+                    <select id="pm-auto-lista" class="admin-modal-input" hidden onchange="elegirPartidoApi()"></select>
+                    <label class="pm-label" for="pm-auto-id">ID del partido en la API</label>
+                    <input type="text" id="pm-auto-id" class="admin-modal-input" inputmode="numeric" maxlength="20" placeholder="Se rellena al elegirlo en la lista" autocomplete="off">
+                    <p class="pm-ayuda" id="pm-auto-ayuda">Al terminar el partido, el resultado se pone solo y se reparten los puntos. Necesita la fecha y hora de inicio.</p>
+                </div>
+            </div>
+
+            <p id="pm-error" class="admin-error-text" role="alert"></p>
+            <div class="modal-actions-row">
+                <button onclick="cerrarModalPartido()" class="btn-secondary">Cancelar</button>
+                <button onclick="guardarPartido()" class="btn-gold" id="btn-guardar-partido">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Predicciones de todos (partido cerrado) -->
+    <div id="modal-comunidad" class="modal-overlay" onclick="if(event.target===this)cerrarComunidad()">
+        <div class="modal-box modal-box--wide">
+            <h3 id="comunidad-titulo" class="modal-title"></h3>
+            <p class="modal-subtitle" id="comunidad-subtitulo"></p>
+            <div id="comunidad-resumen" class="comunidad-resumen"></div>
+            <ul id="comunidad-lista" class="comunidad-lista"></ul>
+            <div class="modal-actions-row">
+                <button onclick="cerrarComunidad()" class="btn-secondary">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast" role="status" aria-live="polite">Predicción Realizada</div>
+
+    <!-- Overlay de envío -->
+    <div id="sending-overlay" class="sending-overlay">
+        <div class="spinner"></div>
+        <span id="sending-text" class="sending-text">Realizando predicción...</span>
+    </div>
+
+    <script src="./JS/supabaseConfig.js"></script>
+    <script src="./JS/reglas.js"></script>
+    <script src="./JS/partidos.js"></script>
+    <script src="./JS/partidos-admin.js"></script>
+    <script src="./JS/comunidad.js"></script>
+    <script src="./JS/registerServiceWorker.js"></script>
+</body>
+</html>
