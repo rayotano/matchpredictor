@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Match Predictor - Tabla</title>
+    <link rel="stylesheet" href="./CSS/Predicciones.css">
+    <link rel="icon" type="image/png" href="Imagenes/Logo Principal.png">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#0b1220">
+    <meta name="description" content="Match Predictor: predice marcadores de fútbol, baloncesto y béisbol y sube en la tabla.">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Match Predictor">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
+</head>
+<body>
+
+    <!-- Barra de navegación (se genera en JS/nav.js) -->
+    <header id="site-nav-mount"></header>
+    <script src="./JS/sesion.js"></script>
+    <script src="./JS/tiempo.js"></script>
+    <script src="./JS/avatares.js"></script>
+    <script src="./JS/nav.js"></script>
+    <script src="./JS/modales.js"></script>
+
+    <main class="container container--single">
+        <section class="leaderboard leaderboard--top">
+
+            <div class="leaderboard-header">
+                <div>
+                    <h2 class="leaderboard-title">Tabla de Posiciones</h2>
+                    <div class="leaderboard-meta">
+                        <span id="total-jugadores"></span>
+                        <span class="sync-indicator" id="sync-status">
+                            <span class="sync-dot"></span> En vivo
+                        </span>
+                    </div>
+                </div>
+                <button id="admin-btn" onclick="pedirAdmin()" class="admin-btn-toggle">
+                    Predicciones
+                </button>
+            </div>
+
+            <p id="aviso-fuera" class="leaderboard-aviso" hidden>Tu cuenta no compite, por eso no aparece en la clasificación.</p>
+
+            <!-- Barra cuando admin activo -->
+            <div id="admin-bar" class="admin-controls-bar">
+                <span class="admin-controls-bar-title">Admin activo</span>
+                <span class="admin-controls-bar-desc">Edita puntos, agrega jugadores, cambia claves o gestiona ligas</span>
+                <div class="admin-bar-actions">
+                    <button id="btn-agregar-jugador" class="btn-admin-mini btn-nuevo" onclick="agregarJugador()">Agregar jugador</button>
+                    <button id="btn-ligas" class="btn-admin-mini" onclick="abrirLigas()">Ligas</button>
+                    <button id="lock-btn" class="btn-admin-mini btn-lock" onclick="salirAdminTabla()">Salir</button>
+                </div>
+            </div>
+
+            <div id="periodo-tabs" class="vista-tabs" role="tablist" aria-label="Periodo"></div>
+            <div id="liga-chips" class="chips" hidden></div>
+
+            <ol id="podio" class="podio" aria-label="Los tres primeros" hidden></ol>
+
+            <div class="table-responsive">
+                <table class="ranking">
+                    <thead>
+                        <tr>
+                            <th class="col-pos">Puesto</th>
+                            <th>Jugador</th>
+                            <th class="col-num">Puntos</th>
+                            <th class="col-num" title="Puntos de diferencia con el líder">Dif.</th>
+                            <th id="col-acciones" style="display:none;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-body">
+                        <tr><td colspan="4" class="table-loading-state">Cargando...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="pendientes" class="pendientes" hidden>
+                <h3 class="pendientes__titulo">Pendientes de iniciar sesión</h3>
+                <p class="pendientes__ayuda">Estos jugadores ya tienen cuenta, pero no aparecen en la tabla hasta que entren por primera vez desde su dispositivo.</p>
+                <div id="pendientes-lista" class="pendientes__lista"></div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Modal contraseña admin -->
+    <div id="admin-modal" class="modal-overlay">
+        <div class="modal-box modal-box--sm">
+            <h3 class="modal-title--accent">Acceso Admin</h3>
+            <p class="modal-subtitle">Ingresa la contraseña de administrador</p>
+            <input type="password" id="admin-pass" class="admin-modal-input" placeholder="Contraseña admin" onkeydown="if(event.key==='Enter')verificarAdmin()">
+            <p id="admin-error" class="admin-error-text">Contraseña incorrecta.</p>
+            <div class="modal-actions-row">
+                <button id="modal-cancel" class="btn-secondary" onclick="cerrarModal()">Cancelar</button>
+                <button id="modal-ok" class="btn-gold" onclick="verificarAdmin()">Entrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ligas (admin) -->
+    <div id="modal-ligas" class="modal-overlay">
+        <div class="modal-box modal-box--wide">
+            <h3 class="modal-title">Ligas</h3>
+            <p class="modal-subtitle">Grupos privados: marca quién juega en cada liga</p>
+            <div id="ligas-lista"></div>
+            <div class="modal-actions-row">
+                <button onclick="cerrarLigas()" class="btn-secondary">Cerrar</button>
+                <button onclick="crearLiga()" class="btn-gold" id="btn-crear-liga">Nueva liga</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.3"></script>
+    <script>window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');</script>
+    <script src="./JS/supabaseConfig.js"></script>
+    <script src="./JS/tabla.js"></script>
+    <script src="./JS/registerServiceWorker.js"></script>
+</body>
+</html>
