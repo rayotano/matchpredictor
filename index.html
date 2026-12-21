@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Iniciar sesión · Match Predictor</title>
+    <link rel="stylesheet" href="./CSS/Predicciones.css">
+    <link rel="icon" type="image/png" href="Imagenes/Logo Principal.png">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#0b1220">
+    <meta name="description" content="Match Predictor: predice marcadores de fútbol, baloncesto y béisbol y sube en la tabla.">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Match Predictor">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
+</head>
+<body class="login-body">
+    <script src="./JS/sesion.js"></script>
+    <script>if (MP_token()) document.body.classList.add('comprobando');</script>
+
+    <main class="acceso">
+        <section class="acceso-marca">
+            <div class="acceso-nombre">
+                <img src="Imagenes/Logo Principal.png" alt="" width="56" height="56">
+                <h1>Match Predictor</h1>
+            </div>
+            <p class="acceso-lema">Fútbol, baloncesto y béisbol. Acierta los marcadores y sube en la tabla.</p>
+            <ul class="acceso-reglas">
+                <li><strong class="regla-mas3">+3</strong> Predicción exacta</li>
+                <li><strong class="regla-mas1">+1</strong> Solo el ganador</li>
+                <li><strong class="regla-menos1">−1</strong> Fallo</li>
+            </ul>
+        </section>
+
+        <section id="loginForm" class="acceso-form">
+            <div class="vista-tabs acceso-tabs" role="tablist" aria-label="Acceso">
+                <button type="button" id="tab-entrar" class="vista-tab active" role="tab" aria-selected="true">Iniciar sesión</button>
+                <button type="button" id="tab-crear" class="vista-tab" role="tab" aria-selected="false">Crear cuenta</button>
+            </div>
+
+            <!-- Iniciar sesión -->
+            <form id="panel-entrar" novalidate>
+                <h2>Iniciar sesión</h2>
+
+                <div class="form-group">
+                    <label for="username">Usuario</label>
+                    <input type="text" id="username" name="username" placeholder="Tu nombre de usuario" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Contraseña</label>
+                    <div class="campo-pass">
+                        <input type="password" id="password" name="password" placeholder="Tu contraseña" autocomplete="current-password" required>
+                        <button type="button" id="ver-pass" class="ver-pass" data-campo="password" aria-pressed="false">Ver</button>
+                    </div>
+                </div>
+
+                <p id="error-msg" class="error-message" role="alert">Usuario o contraseña incorrectos.</p>
+
+                <button type="submit" id="btn-login" class="predict-btn login-button">Iniciar sesión</button>
+            </form>
+
+            <!-- Crear cuenta -->
+            <form id="panel-crear" novalidate hidden>
+                <h2>Crear cuenta</h2>
+
+                <div class="form-group">
+                    <label for="nuevo-usuario">Nombre de usuario</label>
+                    <input type="text" id="nuevo-usuario" name="username" placeholder="Elige tu nombre de usuario" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="nueva-password">Crea una contraseña</label>
+                    <div class="campo-pass">
+                        <input type="password" id="nueva-password" name="new-password" placeholder="Mínimo 6 caracteres" autocomplete="new-password" minlength="6" required>
+                        <button type="button" class="ver-pass" data-campo="nueva-password" aria-pressed="false">Ver</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="repite-password">Repite la contraseña</label>
+                    <div class="campo-pass">
+                        <input type="password" id="repite-password" name="confirm-password" placeholder="Escríbela otra vez" autocomplete="new-password" required>
+                        <button type="button" class="ver-pass" data-campo="repite-password" aria-pressed="false">Ver</button>
+                    </div>
+                </div>
+
+                <p id="error-crear" class="error-message" role="alert"></p>
+
+                <button type="submit" id="btn-crear" class="predict-btn login-button">Crear cuenta y entrar</button>
+            </form>
+        </section>
+    </main>
+
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.3"></script>
+    <script>window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');</script>
+    <script src="./JS/supabaseConfig.js"></script>
+    <script src="./JS/auth.js"></script>
+    <script src="./JS/registerServiceWorker.js"></script>
+    <script src="./JS/mejoras.js" defer></script>
+</body>
+</html>

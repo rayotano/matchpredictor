@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Mi perfil · Match Predictor</title>
+    <link rel="stylesheet" href="./CSS/Predicciones.css">
+    <link rel="icon" type="image/png" href="Imagenes/Logo Principal.png">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#0b1220">
+    <meta name="description" content="Match Predictor: predice marcadores de fútbol, baloncesto y béisbol y sube en la tabla.">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Match Predictor">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
+</head>
+<body>
+
+    <!-- Barra de navegación (se genera en JS/nav.js) -->
+    <header id="site-nav-mount"></header>
+    <script src="./JS/sesion.js"></script>
+    <script src="./JS/tiempo.js"></script>
+    <script src="./JS/avatares.js"></script>
+    <script src="./JS/nav.js"></script>
+    <script src="./JS/modales.js"></script>
+    <script src="./JS/dialogos.js"></script>
+
+    <main class="container container--narrow perfil">
+        <section class="ficha">
+            <div class="foto-perfil" id="foto-perfil">
+                <label class="foto-perfil__area" for="foto-input" title="Cambiar foto de perfil">
+                    <span class="profile-avatar" id="avatar-perfil" aria-hidden="true"></span>
+                    <span class="foto-perfil__camara" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
+                </label>
+                <input type="file" id="foto-input" class="visualmente-oculto" accept="image/*" aria-label="Elegir una foto de perfil">
+            </div>
+            <div class="ficha-datos">
+                <h2 id="nombre-perfil">Cargando...</h2>
+                <p class="profile-subtitle" id="subtitulo-perfil">Predictor Manager</p>
+                <div class="foto-acciones">
+                    <label class="btn-foto" for="foto-input" id="cambiar-foto">Cambiar foto</label>
+                    <button type="button" class="btn-foto btn-foto--quitar" id="quitar-foto" hidden>Quitar foto</button>
+                </div>
+            </div>
+            <div class="ficha-posicion">
+                <strong id="posicion-display">—</strong>
+                <span id="total-display">en la tabla</span>
+            </div>
+        </section>
+
+        <p id="foto-mensaje" class="foto-mensaje" role="status" hidden></p>
+
+        <dl class="cifras">
+            <div><dt>Puntos totales</dt><dd id="puntos-display">—</dd></div>
+            <div><dt>Predicciones</dt><dd id="predicciones-display">—</dd></div>
+            <div><dt>Efectividad</dt><dd id="efectividad-display">—</dd></div>
+            <div><dt>Racha actual</dt><dd id="racha-actual">—</dd></div>
+            <div><dt>Mejor racha</dt><dd id="racha-mejor">—</dd></div>
+        </dl>
+
+        <section class="panel">
+            <h3>Insignias</h3>
+            <ul class="insignias" id="insignias"></ul>
+            <button type="button" class="btn-foto" id="btn-compartir">Compartir mi puesto</button>
+        </section>
+
+        <section class="panel">
+            <h3>Rendimiento</h3>
+            <div class="barra" id="barra-rendimiento" aria-hidden="true">
+                <span class="barra-mas3"></span><span class="barra-mas1"></span><span class="barra-menos1"></span>
+            </div>
+            <ul class="leyenda">
+                <li><span class="punto barra-mas3"></span> Exactas <strong id="n-mas3">0</strong></li>
+                <li><span class="punto barra-mas1"></span> Acierto simple <strong id="n-mas1">0</strong></li>
+                <li><span class="punto barra-menos1"></span> Fallos <strong id="n-menos1">0</strong></li>
+            </ul>
+        </section>
+
+        <section class="panel">
+            <h3>Tus predicciones</h3>
+            <ul class="historial" id="historial">
+                <li class="historial-vacio">Cargando...</li>
+            </ul>
+            <p class="panel-nota">Se cuentan las predicciones registradas ahora. Al resetear la ronda empiezan de cero.</p>
+        </section>
+
+        <section class="panel">
+            <h3>Seguridad</h3>
+            <button type="button" class="btn-foto" id="btn-abrir-clave">Cambiar mi contraseña</button>
+            <form id="form-clave" class="form-clave" hidden>
+                <input type="password" id="clave-actual" placeholder="Contraseña actual" autocomplete="current-password" required>
+                <input type="password" id="clave-nueva" placeholder="Contraseña nueva (mínimo 6)" autocomplete="new-password" minlength="6" required>
+                <input type="password" id="clave-repetir" placeholder="Repite la contraseña nueva" autocomplete="new-password" minlength="6" required>
+                <button type="submit" class="btn-foto" id="btn-guardar-clave">Guardar contraseña</button>
+            </form>
+            <p id="clave-mensaje" class="foto-mensaje" role="status" hidden></p>
+        </section>
+    </main>
+
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.3"></script>
+    <script>window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');</script>
+    <script src="./JS/supabaseConfig.js"></script>
+    <script src="./JS/reglas.js"></script>
+    <script src="./JS/logros.js"></script>
+    <script src="./JS/perfil.js"></script>
+    <script src="./JS/registerServiceWorker.js"></script>
+    <script src="./JS/mejoras.js" defer></script>
+</body>
+</html>
